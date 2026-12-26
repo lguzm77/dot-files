@@ -39,6 +39,8 @@ A repository's own `AGENTS.md` wins wherever the two disagree.
 ## Git
 
 - Use the `commit-and-pr` skill for commit messages and pull requests.
+- Always open a pull request for a change. Do not leave work only as a local
+  commit or branch: branch off (never `main`), commit, and open the PR.
 - One logical change per commit. Keep refactors separate from behavior changes.
 - Commit messages explain *why* the change exists, not just what changed.
 - Review `git diff --staged` before committing. Stage deliberately, not with

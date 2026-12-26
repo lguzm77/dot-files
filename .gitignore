@@ -11,3 +11,14 @@ git/.gitconfig
 # Editor / tool state
 **/.zcompdump
 **/.zwc
+
+# Codex runtime state (memory, logs, queues) written when it runs with its
+# home inside the repo. Only the root and agents/.codex skill dirs are
+# Codex-managed; agents/.agents/skills and agents/.claude/skills are tracked.
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+installation_id
+.tmp/
+/skills/
+agents/.codex/skills/
