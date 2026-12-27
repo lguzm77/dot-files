@@ -334,6 +334,7 @@ check() {
     "$TARGET/.config/starship.toml" \
     "$TARGET/.config/zsh/.zshrc" \
     "$TARGET/.agents/AGENTS.md" \
+    "$TARGET/.agents/hooks/guard-commands.sh" \
     "$TARGET/.config/opencode/AGENTS.md" \
     "$TARGET/.config/opencode/agents/reviewer.md" \
     "$TARGET/.codex/AGENTS.md" \
