@@ -56,8 +56,8 @@ return {
   for you. Use `config` only when setup needs imperative code.
 - Add keymaps through the spec (`keys = { ... }`) when the plugin binds them, so
   the plugin loads on first press.
-- After adding or changing a plugin, run `:Lazy sync` and inspect
-  `:checkhealth <plugin>` before assuming your config is at fault.
+- After adding a plugin, run `:Lazy install` (installs only what is missing)
+  and inspect `:checkhealth <plugin>` before assuming your config is at fault.
 
 ## Add a language server (Neovim 0.11+)
 
@@ -81,7 +81,8 @@ vim.lsp.enable("terraformls")
 ```
 
 - `root_markers` decides project scope; a wrong marker makes the server attach to
-  a directory it cannot resolve imports from. Check with `:LspInfo`.
+  a directory it cannot resolve imports from. Check with
+  `:checkhealth vim.lsp`.
 - Verify the binary exists before debugging config: `command -v terraform-ls`.
 - A server that never attaches is usually `filetypes` (run `:set filetype?`) or a
   missing root marker, not the settings.
@@ -107,9 +108,14 @@ Run all of these after a change, in this order:
 ```bash
 stylua --check .                                  # formatting
 nvim --headless "+checkhealth vim.lsp" +qa        # LSP health report
-nvim --headless "+Lazy! sync" +qa                 # plugins resolve and install
+nvim --headless "+Lazy! restore" +qa              # install locked versions
 nvim --headless "+lua vim.print('ok')" +qa        # startup completes
 ```
+
+`Lazy! restore` installs the revisions pinned in `lazy-lock.json` without
+changing it. Do not use `Lazy! sync` as a check: it updates every plugin over
+the network and rewrites the lockfile. Run it only when the user asks to update
+plugins, and include the lockfile diff in that change.
 
 - Startup errors are printed to stderr with "Error detected while processing".
   Read them; do not assume a zero exit status means a clean start.

@@ -72,13 +72,18 @@ Rules:
 
 ```bash
 git status --short
-git add -p                             # review each hunk
+git add path/to/file another/file      # name the paths you mean
 git diff --staged                      # what is actually going in
 ```
 
+Agent shells cannot drive interactive prompts, so avoid `git add -p`,
+`git add -i`, and plain `git rebase -i`; they hang or fail. To stage part of a
+file, write the hunk to a patch and use `git apply --cached <patch>`.
+
 - One logical change per commit. Refactors go in their own commit, before the
   behavior change, so the diff stays reviewable.
-- Never `git add -A` without reading `git status` first.
+- Do not use `git add -A`: it sweeps in rendered files and stray state. The
+  guard hook blocks it where installed.
 - Never commit generated output that `.gitignore` excludes, rendered templates,
   or secrets.
 - If unrelated changes are already staged, unstage them rather than bundling.
@@ -100,8 +105,9 @@ MSG
   and nobody else has based work on them.
 - Never rewrite a shared branch: `main`, release branches, or anything with
   other authors' commits on top.
-- Prefer `git commit --fixup <sha>` plus `git rebase -i --autosquash` over a pile
-  of "fix typo" commits.
+- Prefer `git commit --fixup <sha>` over a pile of "fix typo" commits, then fold
+  the fixups in without an editor:
+  `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>`.
 
 ## 6. Pull requests
 
