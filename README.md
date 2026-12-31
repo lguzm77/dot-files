@@ -54,9 +54,9 @@ NVIM_CONFIG=corporate-nvim ./setup.sh nvim
 
 ## Obsidian
 
-`obsidian/` is a personal vault template (bullet journal, TODOs, weekly
-sprints). `./setup.sh obsidian` copies it into `~/vaults/personal` without
-overwriting anything; see [obsidian/README.md](obsidian/README.md).
+`obsidian/` is a personal vault template, organized as a bullet journal.
+`./setup.sh obsidian` copies it into `~/vaults/personal` without overwriting
+anything; see [obsidian/README.md](obsidian/README.md).
 
 ## Packages
 

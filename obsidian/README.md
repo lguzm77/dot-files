@@ -1,8 +1,7 @@
 # Obsidian vault template
 
-A starter layout for a personal vault. It combines a bullet journal, TODO
-lists, and weekly Scrum-style sprints, and uses only core plugins: Daily
-notes, Templates, and Search.
+A starter layout for a personal vault, organized as a bullet journal. It uses
+only core plugins: Daily notes, Templates, and Search.
 
 This is a scaffold, not a stow package. Notes are personal data and do not
 belong in this repo, so `./setup.sh obsidian` copies the files into the vault
@@ -20,14 +19,12 @@ OBSIDIAN_VAULT=~/vaults/work ./setup.sh obsidian   # another vault
 ## Layout
 
 ```
-Home.md               dashboard: rhythm, key, open tasks, active projects
-Backlog.md            inbox, next, someday, future log
-Journal/Daily/        YYYY-MM-DD      standup + rapid log
-Journal/Weekly/       GGGG-[W]WW      sprint goal, planning, review, retro
-Journal/Monthly/      YYYY-MM         calendar, goals, migration
-Projects/             one note per project (status: idea|active|paused|done)
-Notes/                reference notes
-Templates/            Daily, Weekly Sprint, Monthly, Project, Note
+Index.md              key, migration routine, open tasks, collections
+Future Log.md         tasks and events for later months
+Journal/Daily/        YYYY-MM-DD      rapid log + evening migration
+Journal/Monthly/      YYYY-MM         calendar, tasks, monthly migration
+Collections/          projects, lists, topics (one note each)
+Templates/            Daily, Monthly, Collection
 ```
 
 ## One-time Obsidian settings
@@ -42,5 +39,5 @@ not document their format. Set these once in **Settings**:
 | Core plugins → Daily notes → Date format | `YYYY-MM-DD` |
 | Core plugins → Daily notes → Template file location | `Templates/Daily` |
 
-For weekly and monthly notes, create the note with the name from the layout
-table above, then run **Templates: Insert template**.
+For monthly logs and collections, create the note (monthly logs are named
+`YYYY-MM`), then run **Templates: Insert template**.
