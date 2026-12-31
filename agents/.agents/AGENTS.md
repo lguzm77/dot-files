@@ -33,14 +33,18 @@ A repository's own `AGENTS.md` wins wherever the two disagree.
 - Ask before destructive or irreversible actions: `rm -rf`, `git reset --hard`,
   `git push --force`, branch deletion, history rewriting, package uninstalls,
   or anything touching files outside the repository.
-- Never push to a shared branch with force, and never commit directly to
-  `main` unless explicitly asked.
+- Never push to a shared branch with force.
+- A `PreToolUse` hook (`~/.agents/hooks/guard-commands.sh`) blocks force
+  pushes, `git reset --hard`, branch deletion, `rm -rf`, `git add -A`, and
+  commits on `main`. When it blocks a command, ask the user instead of
+  rewording the command to get past it.
 
 ## Git
 
 - Use the `commit-and-pr` skill for commit messages and pull requests.
 - Always open a pull request for a change. Do not leave work only as a local
-  commit or branch: branch off (never `main`), commit, and open the PR.
+  commit or branch: branch off, commit, and open the PR. Commit directly to
+  `main` only when the user explicitly asks for it.
 - One logical change per commit. Keep refactors separate from behavior changes.
 - Commit messages explain *why* the change exists, not just what changed.
 - Review `git diff --staged` before committing. Stage deliberately, not with
@@ -56,7 +60,8 @@ A repository's own `AGENTS.md` wins wherever the two disagree.
 
 - Lead with the result: what changed, what you verified, what is still open.
 - Give file paths so the user can open them. Use inline code for commands.
-- Keep replies short. Do not narrate every tool call.
+- Keep replies short. Do not narrate every tool call. For checks, name the
+  command and its result; paste output only when it failed.
 - If you could not finish something, say so plainly and say what remains.
 
 ## Portable skills

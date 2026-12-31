@@ -6,6 +6,8 @@ Portable agent configuration: written once, read by every agent client.
 .agents/
 ├── AGENTS.md                 # canonical global guidelines
 ├── README.md                 # this file
+├── hooks/
+│   └── guard-commands.sh     # PreToolUse guard for Claude Code and Codex
 └── skills/
     ├── code-review/SKILL.md
     ├── commit-and-pr/SKILL.md
@@ -92,6 +94,39 @@ might reject.
   cost is paid on every session.
 - `<repo>/.agents/skills` — project-specific. Prefer this for anything that
   encodes one repository's conventions.
+
+## Guard hook
+
+Rules that must hold every time belong in the harness, not only in prose.
+`hooks/guard-commands.sh` reads a `PreToolUse` payload on stdin and exits 2
+(block, with the reason on stderr) for force pushes, `git reset --hard`,
+branch deletion, `rm -rf`, `git add -A`, and commits on `main`. Anything it
+cannot parse is allowed. It needs `jq`, which ships with macOS 15.
+
+Stow links it to `~/.agents/hooks/guard-commands.sh`. The hook files it plugs
+into are also written by other tools, so they are not stowed; add the entry by
+hand.
+
+`~/.claude/settings.json`, under `hooks.PreToolUse`:
+
+```json
+{
+  "matcher": "Bash",
+  "hooks": [
+    { "type": "command", "command": "$HOME/.agents/hooks/guard-commands.sh" }
+  ]
+}
+```
+
+`~/.codex/hooks.json`, under `hooks.PreToolUse`, the same entry without
+`matcher` (the script ignores payloads without a command).
+
+Test it without an agent:
+
+```bash
+echo '{"tool_input":{"command":"git push -f"}}' \
+  | ~/.agents/hooks/guard-commands.sh; echo "exit $?"   # exit 2
+```
 
 ## Subagents
 

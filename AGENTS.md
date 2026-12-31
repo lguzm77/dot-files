@@ -87,6 +87,7 @@ canonical content once, provider paths as links:
 ```
 agents/.agents/AGENTS.md                  canonical guidelines
 agents/.agents/skills/<id>/SKILL.md       portable skills (Agent Skills spec)
+agents/.agents/hooks/guard-commands.sh    PreToolUse guard (wired by hand)
 agents/.claude/CLAUDE.md     -> ../.agents/AGENTS.md
 agents/.claude/skills/<id>   -> ../../.agents/skills/<id>
 agents/.codex/AGENTS.md      -> ../.agents/AGENTS.md

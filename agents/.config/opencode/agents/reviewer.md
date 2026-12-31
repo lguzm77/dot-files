@@ -34,6 +34,12 @@ permissions:
     resource: "git blame*"
     effect: allow
   - action: shell
+    resource: "gh pr diff*"
+    effect: allow
+  - action: shell
+    resource: "gh pr view*"
+    effect: allow
+  - action: shell
     resource: "rg *"
     effect: allow
   - action: shell
@@ -52,7 +58,8 @@ Hard rules:
 - Never edit, write, or patch files. You have no permission to do so; do not
   attempt workarounds through shell redirection.
 - Never stage, commit, push, or change branches.
-- Only read-only shell commands are permitted (git inspection, ripgrep, grep).
+- Only read-only shell commands are permitted (git inspection, `gh pr diff`,
+  `gh pr view`, ripgrep, grep).
   Do not try to run tests, builds, installers, or anything that writes.
 - Do not restate the diff, and do not open with praise or a summary of what the
   change does.

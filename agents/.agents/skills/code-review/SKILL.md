@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Use when the user says code review
+description: Reviews a diff, branch, or pull request for correctness, regressions, and security problems, and reports findings ordered by severity with path:line and a concrete fix. Use when asked to review, audit, or check a change before merging. Read-only; does not apply fixes.
 ---
 
 # Code review
@@ -10,7 +10,10 @@ a finding.
 
 ## 1. Establish scope
 
-Ask which review this is when it is not obvious, then gather the exact diff:
+Default to the current branch against its base (`main...HEAD`) unless the
+request names a PR, a commit range, or uncommitted changes. State the scope you
+reviewed in the report rather than stopping to ask: a reviewer running as a
+subagent has no one to ask. Gather the exact diff:
 
 ```bash
 git status --short                     # what is even in flight
@@ -21,6 +24,10 @@ git log --oneline main..HEAD           # commits under review
 gh pr diff <number>                    # PR
 gh pr view <number> --json title,body,files
 ```
+
+If `gh` is unavailable or not permitted, review the branch that is checked out
+(`git diff main...HEAD`) and say in the report that the PR itself was not
+fetched.
 
 Read the commit messages: they should explain why the change exists. If a diff
 and its message disagree, that is a finding.
@@ -78,7 +85,7 @@ Quote `"$dir/$pkg"`.
 "recieve" -> "receive".
 
 ## Checked
-- Ran `bun test` (2 failures, both pre-existing on main).
+- Read `tests/config.test.ts`; it covers the new empty-hostname case.
 - Traced callers of `loadConfig`, no other call site passes the old shape.
 
 ## Not reviewed
