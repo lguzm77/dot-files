@@ -21,6 +21,7 @@ DOTFILES="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 TARGET="${HOME}"
 DRY_RUN=0
 NVIM_CONFIG="${NVIM_CONFIG:-nvim}"
+OBSIDIAN_VAULT="${OBSIDIAN_VAULT:-$HOME/vaults/personal}"
 
 RED=$'\033[0;31m'
 GREEN=$'\033[0;32m'
@@ -297,6 +298,34 @@ stow_nvim() {
   esac
 }
 
+# Copy the vault scaffold into an Obsidian vault. Copied rather than stowed:
+# the vault holds personal notes and syncs, so nothing in it should resolve
+# into this repo. Existing files are never overwritten, so re-runs are safe.
+install_obsidian() {
+  step "Obsidian vault template"
+
+  local src="$DOTFILES/obsidian/vault" vault="$OBSIDIAN_VAULT" file rel
+  [[ -d "$src" ]] || die "missing $src"
+
+  while IFS= read -r -d '' file; do
+    rel="${file#"$src"/}"
+    case "${rel##*/}" in
+      .gitkeep)
+        run mkdir -p "$vault/$(dirname "$rel")"
+        continue
+        ;;
+      .DS_Store) continue ;;
+    esac
+    if [[ -e "$vault/$rel" ]]; then
+      warn "kept existing $vault/$rel"
+      continue
+    fi
+    run mkdir -p "$vault/$(dirname "$rel")"
+    run cp "$file" "$vault/$rel"
+    log "added $vault/$rel"
+  done < <(find "$src" -type f -print0)
+}
+
 apply_macos_defaults() {
   step "macOS defaults"
   [[ -x "$DOTFILES/macos/defaults.sh" ]] || die "missing macos/defaults.sh"
@@ -388,6 +417,7 @@ Commands:
   stow      symlink kitty, k9s, starship, zsh, git, agents (Codex, Claude, Pi, OpenCode)
   nvim      symlink only the Neovim config
   fonts     symlink fonts into ~/Library/Fonts
+  obsidian  copy the vault template into $OBSIDIAN_VAULT (never overwrites)
   macos     apply macOS defaults
   check     report missing tools and broken links
 
@@ -398,6 +428,7 @@ Options:
 Environment:
   DOTFILES_DIR    repo location (default: script directory)
   NVIM_CONFIG     nvim | corporate-nvim   (default: nvim)
+  OBSIDIAN_VAULT  vault for obsidian      (default: ~/vaults/personal)
   GITHUB_NAME     used by render
   GITHUB_EMAIL    used by render
 
@@ -418,7 +449,7 @@ main() {
         help
         exit 0
         ;;
-      all | deps | render | stow | nvim | fonts | macos | check) cmd="$1" ;;
+      all | deps | render | stow | nvim | fonts | obsidian | macos | check) cmd="$1" ;;
       *)
         err "unknown argument: $1"
         help
@@ -445,6 +476,7 @@ main() {
     stow) stow_all ;;
     nvim) stow_nvim ;;
     fonts) install_fonts ;;
+    obsidian) install_obsidian ;;
     macos) apply_macos_defaults ;;
     check) check ;;
   esac
