@@ -23,6 +23,7 @@ dot-files/
 ├── kitty/.config/kitty/
 ├── k9s/.config/k9s/
 ├── fonts/Library/Fonts/         # -> ~/Library/Fonts/
+├── obsidian/vault/              # vault scaffold, copied (not stowed)
 ├── agents/                      # portable agent skills and guidelines
 │   ├── .agents/                 # -> ~/.agents (AGENTS.md, skills/)
 │   ├── .claude/                 # -> ~/.claude/CLAUDE.md, ~/.claude/skills
@@ -40,6 +41,7 @@ dot-files/
 ./setup.sh stow         # stow kitty, k9s, starship, zsh, git, agents
 ./setup.sh nvim         # stow only the Neovim config
 ./setup.sh fonts        # stow fonts into ~/Library/Fonts
+./setup.sh obsidian     # copy vault template, never overwrites
 ./setup.sh macos        # apply macOS defaults
 ./setup.sh check        # report missing tools and dangling links
 ./setup.sh --dry-run all
@@ -49,6 +51,7 @@ Environment overrides:
 
 ```bash
 NVIM_CONFIG=corporate-nvim ./setup.sh nvim
+OBSIDIAN_VAULT=~/vaults/work ./setup.sh obsidian
 GITHUB_NAME=lev GITHUB_EMAIL=lev@example.com ./setup.sh render
 DOTFILES_DIR=/path/to/repo ./setup.sh stow
 ```

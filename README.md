@@ -52,6 +52,12 @@ NVIM_CONFIG=corporate-nvim ./setup.sh nvim
 ./setup.sh nvim        # back to the personal config
 ```
 
+## Obsidian
+
+`obsidian/` is a personal vault template, organized as a bullet journal.
+`./setup.sh obsidian` copies it into `~/vaults/personal` without overwriting
+anything; see [obsidian/README.md](obsidian/README.md).
+
 ## Packages
 
 `homebrew/Brewfile` is the single source of truth. To re-snapshot after
