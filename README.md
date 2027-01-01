@@ -79,5 +79,6 @@ macos/defaults.sh         macOS defaults
 zsh/  git/  starship/     shell, git, prompt
 nvim/  corporate-nvim/    Neovim configs
 kitty/  k9s/  fonts/      terminal, k9s, Nerd Font
+sandboxed-claude/         Claude Code in a container for T3 (not stowed)
 nix/                      legacy nix-darwin config, unused
 ```
