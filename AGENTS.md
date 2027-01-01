@@ -29,6 +29,7 @@ dot-files/
 │   ├── .claude/                 # -> ~/.claude/CLAUDE.md, ~/.claude/skills
 │   ├── .codex/AGENTS.md         # -> ~/.codex/AGENTS.md
 │   └── .config/opencode/        # -> ~/.config/opencode (AGENTS.md, agents/)
+├── sandboxed-claude/            # NOT stowed: Docker T3 server + Claude Code
 └── nix/                         # LEGACY, no longer used
 ```
 
