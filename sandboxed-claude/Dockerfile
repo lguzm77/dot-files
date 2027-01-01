@@ -1,12 +1,17 @@
 # A T3 Code server with Claude Code, for the T3 desktop app to pair with as a
 # remote environment. Everything Claude does (tool calls, terminals, git) runs
-# in here; the Mac only sees a WebSocket on 127.0.0.1:3873.
+# in here. It is published to the Mac on 127.0.0.1:3873 only; see the README
+# for what it can still reach.
 #
 # T3 must run glibc (no Alpine). Keep T3_VERSION equal to the desktop app's
 # version (T3 Code > About) and bump both together.
 FROM node:22-bookworm-slim
 
 ARG T3_VERSION=0.1.12
+# From the release's SHA256SUMS, pinned here so a re-published release fails
+# the build instead of being trusted. Update both with T3_VERSION.
+ARG T3_SHA256_ARM64=29cfbab19117aa436f1700382afb9cfe5d7ef47609cabba9356271a0bca5ad98
+ARG T3_SHA256_X64=9ba3db46e3554fb9970fd5ede9e823c2f6d6f6763f40340bd4c8ef6b09501c54
 ARG CLAUDE_CODE_VERSION=2.1.358
 ARG TARGETARCH
 
@@ -30,17 +35,16 @@ RUN apt-get update \
 # into ~/.t3, which is a volume here. Fetch and verify it at build time so the
 # pinned server ships in the image instead.
 RUN case "$TARGETARCH" in \
-      amd64) arch=x64 ;; \
-      arm64) arch=arm64 ;; \
+      amd64) arch=x64 sum="$T3_SHA256_X64" ;; \
+      arm64) arch=arm64 sum="$T3_SHA256_ARM64" ;; \
       *) echo "unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac \
   && archive="t3-${T3_VERSION}-linux-${arch}.tar.gz" \
-  && base="https://github.com/pingdotgg/t3code/releases/download/v${T3_VERSION}" \
   && cd /tmp \
-  && curl -fsSLO "$base/$archive" \
-  && curl -fsSL "$base/SHA256SUMS" | grep " ${archive}\$" | sha256sum -c - \
+  && curl -fsSLO "https://github.com/pingdotgg/t3code/releases/download/v${T3_VERSION}/${archive}" \
+  && echo "${sum}  ${archive}" | sha256sum -c - \
   && mkdir -p /opt/t3 \
-  && tar -xzf "$archive" -C /opt/t3 --strip-components=1 \
+  && tar --no-same-owner -xzf "$archive" -C /opt/t3 --strip-components=1 \
   && rm "$archive" \
   && /opt/t3/t3 --version
 

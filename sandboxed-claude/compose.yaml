@@ -21,6 +21,10 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 2048
+    # Leaves room in the Docker Desktop VM (12 CPUs, ~7.6 GB here) so a
+    # runaway agent or build cannot starve other containers.
+    mem_limit: 4g
+    cpus: 6
 
 volumes:
   home:

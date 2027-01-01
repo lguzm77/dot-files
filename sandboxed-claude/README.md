@@ -6,7 +6,7 @@ nothing here is linked into `$HOME`.
 
 The desktop app pairs with the container as a remote environment. Claude's
 tool calls, T3 terminals, git, and file access all happen inside the container.
-The Mac only exposes a WebSocket on `127.0.0.1:3873`.
+The container is published to the Mac on `127.0.0.1:3873` only.
 
 ## What the container can and cannot reach
 
@@ -15,12 +15,28 @@ The Mac only exposes a WebSocket on `127.0.0.1:3873`.
   mounted.
 - **No root.** It runs as `node` (uid 1000) with every capability dropped,
   `no-new-privileges`, and no `sudo` installed. The `t3` and `claude` binaries
-  are root-owned, so the agent cannot replace them.
-- **Loopback only.** The port is published on `127.0.0.1`, so other machines
-  on your network cannot reach it.
+  are root-owned and not writable by the agent.
+- **The agent controls the sandbox's T3 server.** It runs as the same user as
+  `t3 serve`, so it can read the server's environment and secrets and change
+  its settings, Claude's hooks, and shell startup files in the `home` volume.
+  Treat everything the paired environment shows you as agent-controlled.
+- **Published on loopback only.** Other machines on your network cannot reach
+  the server.
 - **Open outbound network.** The container can reach the internet, so anything
   inside it (your Claude login, a GitHub token, repo contents) could be sent
   out. Limit the GitHub token to the repos you clone here.
+- **It can reach the Mac's loopback services.** Docker Desktop forwards
+  `host.docker.internal` (192.168.65.254) to anything listening on the Mac's
+  `127.0.0.1`: the desktop app's own T3 server on 3773, OpenCode, local dev
+  servers and databases, and other containers' published ports. It can likely
+  reach your LAN too. Those services must require their own auth. In
+  particular, keep the Mac's T3 loopback-only (never `t3 up --lan`): a
+  LAN-reachable T3 accepts pairing codes, and the Mac's T3 runs agents
+  unsandboxed.
+- **Limited resources.** 6 CPUs, 4 GB of memory, 2048 processes; change them
+  in `compose.yaml`.
+- **No T3 browser.** T3's headless browser and previews need system packages
+  this image does not install.
 
 ## First run
 
@@ -82,10 +98,18 @@ docker compose exec sandbox bash
 ## Upgrading
 
 Keep the container's T3 version equal to the desktop app's (T3 Code > About).
-Bump `T3_VERSION`, and `CLAUDE_CODE_VERSION` if wanted, in the `Dockerfile`,
-then `docker compose up -d --build`. The build checks the T3 release archive
-against the release's `SHA256SUMS`. Claude Code's auto-updater is off because
-it cannot write its root-owned install.
+In the `Dockerfile`, bump `T3_VERSION` and replace `T3_SHA256_ARM64` and
+`T3_SHA256_X64` with the `linux-arm64` and `linux-x64` lines of the new
+release's `SHA256SUMS`:
+
+```zsh
+curl -fsSL https://github.com/pingdotgg/t3code/releases/download/v<version>/SHA256SUMS | grep linux
+```
+
+Bump `CLAUDE_CODE_VERSION` too if wanted, then `docker compose up -d --build`.
+The build fails if the downloaded archive does not match the pinned hash.
+Claude Code's auto-updater is off because it cannot write its root-owned
+install.
 
 ## Starting over
 
